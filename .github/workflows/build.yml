@@ -15,7 +15,7 @@ jobs:
           distribution: 'temurin'
       - name: Create API_KEYS and Build APK
         run: |
-          printf 'APP_ID = %s\nAPP_HASH = "%s"\n' "${{ secrets.APP_ID }}" "${{ secrets.APP_HASH }}" > API_KEYS
+          printf 'APP_ID = %s\nAPP_HASH = %s\n' "${{ secrets.APP_ID }}" "${{ secrets.APP_HASH }}" > API_KEYS
           chmod +x gradlew
           ./gradlew assembleAfatDebug
       - name: Upload APK
