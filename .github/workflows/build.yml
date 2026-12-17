@@ -13,27 +13,28 @@ jobs:
         with:
           java-version: '11'
           distribution: 'temurin'
-      - name: Install build tools
-        run: sudo apt-get update && sudo apt-get install -y yasm ninja-build
+      - name: Install NDK 21.4 and build tools
+        run: |
+          sudo apt-get update && sudo apt-get install -y yasm ninja-build
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;21.4.7075529" "build-tools;30.0.3" "build-tools;33.0.0" "platforms;android-33"
+          cp $ANDROID_HOME/build-tools/30.0.3/dx $ANDROID_HOME/build-tools/33.0.0/dx || true
+          cp $ANDROID_HOME/build-tools/30.0.3/lib/dx.jar $ANDROID_HOME/build-tools/33.0.0/lib/dx.jar || true
       - name: Build native libs (ffmpeg & boringssl)
         run: |
-          export NDK=$(ls -d /usr/local/lib/android/sdk/ndk/* | head -n 1)
-          export BIN=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin
-          export PATH=$BIN:$PATH
-          for arch in x86_64-linux-android i686-linux-android aarch64-linux-android arm-linux-androideabi; do
-            ln -sf $BIN/llvm-ar $BIN/${arch}-ar
-            ln -sf $BIN/llvm-ranlib $BIN/${arch}-ranlib
-            ln -sf $BIN/llvm-strip $BIN/${arch}-strip
-          done
+          export ANDROID_NDK_HOME=$ANDROID_HOME/ndk/21.4.7075529
+          export NDK=$ANDROID_NDK_HOME
+          export PATH=$ANDROID_NDK_HOME:$ANDROID_NDK_HOME/prebuilt/linux-x86_64/bin:$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH
           cd TMessagesProj/jni
           chmod +x build_ffmpeg_clang.sh build_boringssl.sh
           ./build_ffmpeg_clang.sh
           ./build_boringssl.sh
       - name: Create API_KEYS and Build APK
         run: |
+          export ANDROID_NDK_HOME=$ANDROID_HOME/ndk/21.4.7075529
+          export PATH=$ANDROID_NDK_HOME:$ANDROID_NDK_HOME/prebuilt/linux-x86_64/bin:$PATH
           printf 'APP_ID = %s\nAPP_HASH = %s\n' "${{ secrets.APP_ID }}" "${{ secrets.APP_HASH }}" > API_KEYS
           chmod +x gradlew
-          ./gradlew assembleAfatDebug
+          ./gradlew :TMessagesProj_App:assembleAfatDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
