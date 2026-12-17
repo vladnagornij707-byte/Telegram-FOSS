@@ -13,15 +13,13 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
       - name: Build APK
         env:
           APP_ID: ${{ secrets.APP_ID }}
           APP_HASH: ${{ secrets.APP_HASH }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleAfatRelease
+          ./gradlew assembleAfatDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
