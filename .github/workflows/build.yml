@@ -1,4 +1,4 @@
-name: Build Telegram APK
+name: Build Secure Telegram APK
 on:
   workflow_dispatch:
 jobs:
@@ -18,7 +18,13 @@ jobs:
       - name: Build native libs (ffmpeg & boringssl)
         run: |
           export NDK=$(ls -d /usr/local/lib/android/sdk/ndk/* | head -n 1)
-          export PATH=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH
+          export BIN=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin
+          export PATH=$BIN:$PATH
+          for arch in x86_64-linux-android i686-linux-android aarch64-linux-android arm-linux-androideabi; do
+            ln -sf $BIN/llvm-ar $BIN/${arch}-ar
+            ln -sf $BIN/llvm-ranlib $BIN/${arch}-ranlib
+            ln -sf $BIN/llvm-strip $BIN/${arch}-strip
+          done
           cd TMessagesProj/jni
           chmod +x build_ffmpeg_clang.sh build_boringssl.sh
           ./build_ffmpeg_clang.sh
@@ -31,5 +37,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MyTelegram-APK
+          name: SecureGram-APK
           path: TMessagesProj_App/build/outputs/apk/**/*.apk

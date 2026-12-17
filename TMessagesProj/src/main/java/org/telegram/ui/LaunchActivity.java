@@ -357,7 +357,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             boolean isProxy = false;
             if (intent != null && intent.getAction() != null) {
                 if (Intent.ACTION_SEND.equals(intent.getAction()) || Intent.ACTION_SEND_MULTIPLE.equals(intent.getAction())) {
-                    super.onCreate(savedInstanceState);
+                    getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE); super.onCreate(savedInstanceState);
                     finish();
                     return;
                 } else if (Intent.ACTION_VIEW.equals(intent.getAction())) {
@@ -387,7 +387,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         flagSecureReason = new FlagSecureReason(getWindow(), () -> SharedConfig.passcodeHash.length() > 0 && !SharedConfig.allowScreenCapture);
         flagSecureReason.attach();
 
-        super.onCreate(savedInstanceState);
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE); super.onCreate(savedInstanceState);
         if (Build.VERSION.SDK_INT >= 24) {
             AndroidUtilities.isInMultiwindow = isInMultiWindowMode();
         }
